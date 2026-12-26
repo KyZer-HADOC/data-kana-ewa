@@ -44,8 +44,9 @@ public sealed class PromoWindow : Window
         });
 
         var codeCard = Card();
-        codeCard.Children.Add(Title("PROMO CODE"));
-        codeCard.Children.Add(new TextBlock
+        var codeCardContent = (StackPanel)codeCard.Child;
+        codeCardContent.Children.Add(Title("PROMO CODE"));
+        codeCardContent.Children.Add(new TextBlock
         {
             Text = PromoCode,
             FontSize = 25,
@@ -58,7 +59,8 @@ public sealed class PromoWindow : Window
 
         var rewardCard = Card();
         rewardCard.Margin = new Thickness(0, 0, 0, 14);
-        rewardCard.Children.Add(new TextBlock
+        var rewardCardContent = (StackPanel)rewardCard.Child;
+        rewardCardContent.Children.Add(new TextBlock
         {
             Text = $"+{Gems} GEMS",
             FontSize = 25,
@@ -115,19 +117,14 @@ public sealed class PromoWindow : Window
         root.Children.Add(buttons);
     }
 
-    private static StackPanel Card()
+    private static Border Card() => new()
     {
-        var panel = new StackPanel();
-        var border = new Border
-        {
-            Background = Brush("#181B24"),
-            CornerRadius = new CornerRadius(12),
-            Padding = new Thickness(14),
-            Margin = new Thickness(0, 0, 0, 12),
-            Child = panel
-        };
-        return new StackPanel { Children = { border } };
-    }
+        Background = Brush("#181B24"),
+        CornerRadius = new CornerRadius(12),
+        Padding = new Thickness(14),
+        Margin = new Thickness(0, 0, 0, 12),
+        Child = new StackPanel()
+    };
 
     private static TextBlock Title(string text) => new()
     {

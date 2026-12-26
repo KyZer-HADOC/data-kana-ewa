@@ -72,9 +72,10 @@ public sealed class PackageWindow : Window
         });
 
         var setup = Card();
-        setup.Children.Add(SectionTitle("PACKAGE SETUP"));
-        setup.Children.Add(InputRow("Data allowance (GB)", _allowanceInput, "10"));
-        setup.Children.Add(InputRow("Validity (days)", _validityInput, "30"));
+        var setupContent = (StackPanel)setup.Child;
+        setupContent.Children.Add(SectionTitle("PACKAGE SETUP"));
+        setupContent.Children.Add(InputRow("Data allowance (GB)", _allowanceInput, "10"));
+        setupContent.Children.Add(InputRow("Validity (days)", _validityInput, "30"));
         _allowanceInput.Text = _tracker.Current?.AllowanceGb.ToString("0.##", CultureInfo.InvariantCulture) ?? "10";
         _validityInput.Text = (_tracker.Current?.ValidityDays ?? 30).ToString(CultureInfo.InvariantCulture);
         _allowanceInput.TextChanged += (_, _) => UpdateExpiryPreview();
@@ -83,17 +84,18 @@ public sealed class PackageWindow : Window
         _expiryPreview.Foreground = MutedBrush;
         _expiryPreview.FontSize = 11;
         _expiryPreview.Margin = new Thickness(0, 7, 0, 12);
-        setup.Children.Add(_expiryPreview);
+        setupContent.Children.Add(_expiryPreview);
 
         var startButton = ActionButton("▶  Start Counting", BlueBrush);
         startButton.Margin = new Thickness(0, 2, 0, 0);
         startButton.Click += StartCounting_Click;
-        setup.Children.Add(startButton);
+        setupContent.Children.Add(startButton);
         root.Children.Add(setup);
 
         var status = Card();
         status.Margin = new Thickness(0, 0, 0, 12);
-        status.Children.Add(SectionTitle("CURRENT PACKAGE"));
+        var statusContent = (StackPanel)status.Child;
+        statusContent.Children.Add(SectionTitle("CURRENT PACKAGE"));
 
         var header = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 2, 0, 12) };
         _statusText.FontSize = 13;
@@ -101,7 +103,7 @@ public sealed class PackageWindow : Window
         _statusText.Text = "NOT STARTED";
         DockPanel.SetDock(_statusText, Dock.Left);
         header.Children.Add(_statusText);
-        status.Children.Add(header);
+        statusContent.Children.Add(header);
 
         _usageBar.Height = 10;
         _usageBar.Minimum = 0;
@@ -110,16 +112,16 @@ public sealed class PackageWindow : Window
         _usageBar.Foreground = BlueBrush;
         _usageBar.BorderThickness = new Thickness(0);
         _usageBar.Margin = new Thickness(0, 0, 0, 13);
-        status.Children.Add(_usageBar);
+        statusContent.Children.Add(_usageBar);
 
         _usedText.FontSize = 12;
         _remainingText.FontSize = 12;
         _daysLeftText.FontSize = 12;
         _expiryText.FontSize = 12;
-        status.Children.Add(StatRow("Used", _usedText));
-        status.Children.Add(StatRow("Remaining", _remainingText));
-        status.Children.Add(StatRow("Validity left", _daysLeftText));
-        status.Children.Add(StatRow("Expires", _expiryText));
+        statusContent.Children.Add(StatRow("Used", _usedText));
+        statusContent.Children.Add(StatRow("Remaining", _remainingText));
+        statusContent.Children.Add(StatRow("Validity left", _daysLeftText));
+        statusContent.Children.Add(StatRow("Expires", _expiryText));
         root.Children.Add(status);
 
         var note = new TextBlock
@@ -238,25 +240,14 @@ public sealed class PackageWindow : Window
         _expiryPreview.Text = $"Estimated expiry: {expiry.ToLocalTime():dd MMM yyyy, hh:mm tt}";
     }
 
-    private static StackPanel Card()
+    private static Border Card() => new()
     {
-        var panel = new StackPanel();
-        var border = new Border
-        {
-            Background = Brush("#181B24"),
-            CornerRadius = new CornerRadius(12),
-            Padding = new Thickness(16),
-            Margin = new Thickness(0, 0, 0, 12),
-            Child = panel
-        };
-        // Parent the border through a lightweight wrapper so the caller can keep a StackPanel API.
-        var wrapper = new StackPanel();
-        wrapper.Children.Add(border);
-        return new StackPanel
-        {
-            Children = { border }
-        };
-    }
+        Background = Brush("#181B24"),
+        CornerRadius = new CornerRadius(12),
+        Padding = new Thickness(16),
+        Margin = new Thickness(0, 0, 0, 12),
+        Child = new StackPanel()
+    };
 
     private static TextBlock SectionTitle(string text) => new()
     {
