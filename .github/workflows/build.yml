@@ -19,7 +19,7 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Publish app (self-contained, win-x64)
-        run: dotnet publish src/DataKanaEwa/DataKanaEwa.csproj -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o publish
+        run: dotnet publish src/DataKanaEwa/DataKanaEwa.csproj -c Release -r win-x64 --self-contained true -p:Version=1.0.${{ github.run_number }} -p:DebugType=None -p:DebugSymbols=false -o publish
 
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress

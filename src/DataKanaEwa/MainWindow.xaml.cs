@@ -14,6 +14,8 @@ public partial class MainWindow : Window
 {
     private readonly NetworkMonitor _monitor = new();
     private readonly UsageStore _store = new();
+    private readonly PackageTracker _packageTracker = new();
+    private PackageWindow? _packageWindow;
     private readonly ObservableCollection<AppRow> _rows = new();
     private readonly Dictionary<string, AppRow> _index = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -50,6 +52,7 @@ public partial class MainWindow : Window
         {
             _exiting = true;
             _store.Save();
+            _packageTracker.Save();
         };
 
         _tray = new TrayService(
@@ -75,6 +78,7 @@ public partial class MainWindow : Window
             e.Cancel = true;
             Hide();
             _store.Save();
+            _packageTracker.Save();
             if (!_hintShown)
             {
                 _hintShown = true;
@@ -85,6 +89,7 @@ public partial class MainWindow : Window
 
         _timer.Stop();
         _store.Save();
+        _packageTracker.Save();
         _monitor.Dispose();
         _tray?.Dispose();
     }
@@ -134,18 +139,28 @@ public partial class MainWindow : Window
         var delta = _monitor.Drain();
         long down = 0, up = 0;
         var day = DateTime.Now.ToString("yyyy-MM-dd");
+        long packageBytes = 0;
 
         foreach (var (proc, v) in delta)
         {
             _store.Add(day, AppCatalog.DisplayName(proc), v.Down, v.Up);
             down += v.Down;
             up += v.Up;
+
+            var traffic = Math.Max(0, v.Down) + Math.Max(0, v.Up);
+            packageBytes = packageBytes > long.MaxValue - traffic
+                ? long.MaxValue
+                : packageBytes + traffic;
         }
+
+        // Package allowance includes both received and sent network traffic.
+        _packageTracker.AddUsage(packageBytes);
+        if (_packageWindow?.IsVisible == true) _packageWindow.RefreshStatus();
 
         SpeedDown.Text = ByteFormat.Speed(down);
         SpeedUp.Text = ByteFormat.Speed(up);
 
-        if (++_ticks % 15 == 0) _store.Save();
+        if (++_ticks % 15 == 0) { _store.Save(); _packageTracker.Save(); }
         if (IsVisible) Refresh();
 
         if (_monitor.Error is { } err)
@@ -195,6 +210,24 @@ public partial class MainWindow : Window
         TotalUp.Text = ByteFormat.Size(totalUp);
         AppCount.Text = $"{agg.Count} apps";
         UpdateEmptyState();
+    }
+
+    private void Promo_Click(object sender, RoutedEventArgs e)
+    {
+        new PromoWindow { Owner = this }.ShowDialog();
+    }
+
+    private void Package_Click(object sender, RoutedEventArgs e)
+    {
+        if (_packageWindow is { IsVisible: true })
+        {
+            _packageWindow.Activate();
+            return;
+        }
+
+        _packageWindow = new PackageWindow(_packageTracker) { Owner = this };
+        _packageWindow.Closed += (_, _) => _packageWindow = null;
+        _packageWindow.Show();
     }
 
     private void Period_Checked(object sender, RoutedEventArgs e)

@@ -31,6 +31,17 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="HeaderAction" TargetType="Button">
+            <Setter Property="Background" Value="#181B24"/>
+            <Setter Property="Foreground" Value="#E6E8EF"/>
+            <Setter Property="BorderBrush" Value="#2A2F3D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
     </Window.Resources>
 
     <Grid Margin="24">
@@ -51,6 +62,8 @@
                 <TextBlock Text="Which app is using your internet data" Foreground="#8A90A2" FontSize="13" Margin="0,2,0,0"/>
             </StackPanel>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Content="💎 Promo" Style="{StaticResource HeaderAction}" Click="Promo_Click"/>
+                <Button Content="📦 Package" Style="{StaticResource HeaderAction}" Click="Package_Click"/>
                 <RadioButton GroupName="period" Tag="today" Content="Today" IsChecked="True" Style="{StaticResource Pill}" Checked="Period_Checked"/>
                 <RadioButton GroupName="period" Tag="week" Content="7 days" Style="{StaticResource Pill}" Checked="Period_Checked"/>
                 <RadioButton GroupName="period" Tag="month" Content="30 days" Style="{StaticResource Pill}" Checked="Period_Checked"/>
