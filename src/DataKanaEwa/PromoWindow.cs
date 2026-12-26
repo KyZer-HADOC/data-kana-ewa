@@ -45,7 +45,7 @@ public sealed class PromoWindow : Window
 
         var codeCard = Card();
         var codeCardContent = (StackPanel)codeCard.Child;
-        codeCardContent.Children.Add(Title("PROMO CODE"));
+        codeCardContent.Children.Add(MakeTitle("PROMO CODE"));
         codeCardContent.Children.Add(new TextBlock
         {
             Text = PromoCode,
@@ -126,7 +126,7 @@ public sealed class PromoWindow : Window
         Child = new StackPanel()
     };
 
-    private static TextBlock Title(string text) => new()
+    private static TextBlock MakeTitle(string text) => new()
     {
         Text = text,
         FontSize = 10,
